@@ -223,6 +223,7 @@ export type AppView =
   | 'practice'
   | 'exam'
   | 'final'
+  | 'final-exam'
   | 'wrong'
   | 'stats'
   | 'cards'

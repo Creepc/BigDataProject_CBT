@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import {
-  BarChart3, BookOpen, BrainCircuit, CheckCircle2, ClipboardList, Database,
+  BarChart3, BookOpen, BrainCircuit, CheckCircle2, ClipboardList, Database, FileText,
   FileSearch, GraduationCap, LayoutDashboard, Menu, Moon, NotebookTabs,
   Settings, Sparkles, Sun, X,
 } from 'lucide-react'
@@ -12,6 +12,7 @@ const navItems: Array<{ view: AppView; label: string; icon: typeof LayoutDashboa
   { view: 'dashboard', label: '학습 대시보드', icon: LayoutDashboard },
   { view: 'learn', label: '개념 학습', icon: BookOpen },
   { view: 'final', label: '교수님 최종 대비', icon: GraduationCap },
+  { view: 'final-exam', label: '기말고사', icon: FileText },
   { view: 'bank', label: '문제은행', icon: Database },
   { view: 'exam', label: '실전 모의고사', icon: ClipboardList },
   { view: 'wrong', label: '오답노트', icon: NotebookTabs },

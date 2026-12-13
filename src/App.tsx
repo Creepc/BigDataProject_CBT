@@ -9,6 +9,7 @@ import { BankPage } from '@/pages/BankPage'
 import { CardsPage } from '@/pages/CardsPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { ExamPage } from '@/pages/ExamPage'
+import { FinalExamPage } from '@/pages/FinalExamPage'
 import { FinalReviewPage } from '@/pages/FinalReviewPage'
 import { LearnPage } from '@/pages/LearnPage'
 import { SettingsPage } from '@/pages/SettingsPage'
@@ -47,6 +48,7 @@ export default function App() {
       }
       case 'exam': return <ExamPage key={`${params.paper ?? 'custom'}-${params.review ?? 'take'}`} data={courseData} navigate={navigate} initialExamId={params.paper} reviewLatest={params.review === 'latest'} returnFinalLevel={params.level} />
       case 'final': return <FinalReviewPage key={params.level ?? 'standard'} data={courseData} navigate={navigate} initialLevel={params.level} />
+      case 'final-exam': return <FinalExamPage />
       case 'wrong': return <WrongPage data={courseData} navigate={navigate} />
       case 'stats': return <StatsPage data={courseData} navigate={navigate} />
       case 'cards': return <CardsPage data={courseData} />
