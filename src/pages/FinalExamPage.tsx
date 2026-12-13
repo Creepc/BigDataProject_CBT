@@ -1,6 +1,7 @@
 import { BookOpen, Check, ChevronDown, CircleHelp, ClipboardList, RotateCcw } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { QuestionVisual } from '@/components/QuestionVisual'
+import { ExamProcessVisual } from '@/components/finalExam/ExamProcessVisual'
 import { ProgressBar, SearchInput } from '@/components/ui'
 import { conceptById, finalExamConcepts, finalExamRounds, finalExamTopics, type FinalExamQuestion, type FinalExamRound } from '@/data/finalExam'
 import { finalExamExamples } from '@/data/finalExam/examples'
@@ -86,6 +87,7 @@ function ConceptList({ activeConcept, openQuestion }: { activeConcept?: string; 
                   </summary>
                   <div className="px-4 pb-5 pt-1 sm:px-5">
                     <ConceptBody concept={concept} />
+                    <ExamProcessVisual conceptId={concept.id} />
                     <WorkedExample conceptId={concept.id} />
                     {example && question && <button type="button" className="button-secondary mt-4" onClick={() => openQuestion(example.id, question.id)}>관련 문제 풀기</button>}
                   </div>
@@ -112,6 +114,7 @@ function Solution({ question, concept, id, showConcept }: {
       <ol className="mt-2 list-decimal space-y-2 pl-6 leading-7 text-slate-700 dark:text-slate-200">
         {question.steps.map((step, index) => <li key={index}>{step}</li>)}
       </ol>
+      <ExamProcessVisual key={question.id} conceptId={question.conceptId} />
       <h4 className="mt-5 font-bold">오답 해설</h4>
       <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
         {question.optionReasons.map((reason, index) => reason && (
