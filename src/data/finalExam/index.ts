@@ -6,6 +6,10 @@ import { hadoopTopic } from './hadoop'
 import { hadoopWrong } from './hadoopWrong'
 import { mapreduceTopic } from './mapreduce'
 import { mapreduceWrong } from './mapreduceWrong'
+import { hdfsTableQuestions } from './hdfsTableQuestions'
+import { mapReduceTableQuestions } from './mapReduceTableQuestions'
+import type { ExerciseTable } from './tableExerciseTypes'
+import type { ExamItem } from './types'
 
 export const finalExamBanks = [
   { topic: foundationsTopic, wrongReasons: foundationsWrong },
@@ -55,5 +59,33 @@ export const finalExamRounds = foundationsTopic.rounds.map((_, roundIndex) => {
   return { id, number: roundIndex + 1, questions }
 })
 
-export type FinalExamRound = (typeof finalExamRounds)[number]
-export type FinalExamQuestion = FinalExamRound['questions'][number]
+export interface FinalExamQuestion {
+  id: string
+  conceptId: string
+  prompt: string
+  options: readonly string[]
+  correctIndex: number
+  steps: ExamItem[3]
+  visual?: ExamItem[4]
+  table?: ExerciseTable
+  optionReasons: readonly (string | undefined)[]
+}
+
+export type FinalExamRound = {
+  id: string
+  questions: readonly FinalExamQuestion[]
+} & ({ number: number; title?: never } | { title: string; number?: never })
+
+export const finalExamTablePractice = {
+  id: 'table-practice',
+  title: '표 읽기 연습',
+  questions: hdfsTableQuestions.flatMap((question, index) => [question, mapReduceTableQuestions[index]])
+    .map(({ id, choices, ...question }) => ({
+      ...question,
+      id: `term-table-${id}`,
+      options: choices.map(({ text }) => text),
+      optionReasons: choices.map(({ reason }) => reason),
+    })),
+} satisfies FinalExamRound
+
+export const finalExamSets: readonly FinalExamRound[] = [...finalExamRounds, finalExamTablePractice]

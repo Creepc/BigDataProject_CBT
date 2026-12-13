@@ -1,0 +1,225 @@
+import type { TableExercise } from './tableExerciseTypes'
+
+export const mapReduceTableQuestions: readonly TableExercise[] = [
+  {
+    id: 'mr-grain-word-count',
+    conceptId: 'mr-wc',
+    prompt: 'WordCount에서 쌀과 콩은 Reducer 0, 밀은 Reducer 1로 보내요. 표의 출력을 모두 처리하면 콩은 어느 Reducer에서 몇 회로 집계되나요?',
+    table: {
+      caption: '두 Mapper의 중간 출력',
+      columns: ['Mapper', '키', '값'],
+      rows: [
+        ['M0', '콩', '1'],
+        ['M0', '밀', '1'],
+        ['M0', '콩', '1'],
+        ['M1', '쌀', '1'],
+        ['M1', '콩', '1'],
+      ],
+    },
+    choices: [
+      { text: 'Reducer 1 · 3회', reason: '분배 규칙에서 콩의 목적지는 Reducer 0이에요.' },
+      { text: 'Reducer 0 · 4회', reason: '쌀도 Reducer 0에 도착하지만, 콩과 쌀은 별개의 키예요.' },
+      { text: 'Reducer 0 · 3회' },
+      { text: 'Reducer 0 · 2회', reason: 'M0이 보낸 콩 두 건에 M1이 보낸 한 건도 더해야 해요.' },
+    ],
+    correctIndex: 2,
+    steps: [
+      '분배 규칙에 따라 M0과 M1이 보낸 콩 레코드는 모두 Reducer 0으로 가요.',
+      'Shuffle·Sort에서 콩의 값 [1, 1, 1]이 한 그룹에 모이고, Reduce에서 더하면 3이 돼요.',
+    ],
+  },
+  {
+    id: 'mr-delivery-hash',
+    conceptId: 'mr-partition',
+    prompt: 'Reducer 0과 1이 있어요. 도착지 번호는 키 해시를 2로 나눈 나머지이고, Reduce는 같은 키의 배송 건수를 더해요. 서울의 도착지와 최종 건수는?',
+    table: {
+      caption: '지역별 중간 출력',
+      columns: ['Mapper', '지역 키', '키 해시', '배송 건수'],
+      rows: [
+        ['M0', '서울', '7', '3'],
+        ['M0', '부산', '4', '6'],
+        ['M1', '서울', '7', '7'],
+        ['M1', '제주', '5', '9'],
+        ['M2', '서울', '7', '2'],
+      ],
+    },
+    choices: [
+      { text: 'Reducer 0 · 12건', reason: '서울의 해시 7을 2로 나눈 나머지는 1이에요.' },
+      { text: 'Reducer 1 · 12건' },
+      { text: 'Reducer 1 · 3건', reason: '서울 행은 3개이고, 각 행이 담은 배송 건수는 3·7·2건이에요.' },
+      { text: 'Reducer 1 · 21건', reason: '제주도 Reducer 1에 도착하지만 제주 9건은 따로 집계해요.' },
+    ],
+    correctIndex: 1,
+    steps: [
+      '서울의 키 해시는 세 Mapper에서 모두 7이에요. 7을 2로 나눈 나머지가 1이어서 세 레코드가 모두 Reducer 1로 가요.',
+      'Reducer 1에서 서울 키만 모아 배송 건수 3 + 7 + 2 = 12를 계산해요.',
+    ],
+  },
+  {
+    id: 'mr-shared-reducer-separate-groups',
+    conceptId: 'mr-shuffle',
+    prompt: 'Reducer는 0~2번이고, 분배 번호는 키 해시를 3으로 나눈 나머지예요. 키별 처리 건수를 더할 때 청소와 세탁의 도착지와 최종 출력은?',
+    table: {
+      caption: '두 Mapper의 작업별 중간 출력',
+      columns: ['Mapper', '작업 키', '키 해시', '처리 건수'],
+      rows: [
+        ['M0', '청소', '4', '12'],
+        ['M0', '세탁', '7', '5'],
+        ['M1', '청소', '4', '7'],
+        ['M1', '세탁', '7', '3'],
+        ['M1', '수리', '6', '9'],
+      ],
+    },
+    choices: [
+      { text: 'Reducer 1 · 청소와 세탁을 합쳐 27건', reason: '청소와 세탁은 같은 곳에 도착해도 키가 다르므로 따로 집계해요.' },
+      { text: '청소 Reducer 1 · 19건, 세탁 Reducer 2 · 8건', reason: '세탁의 해시 7을 3으로 나눈 나머지도 1이에요.' },
+      { text: 'Reducer 1 · 청소 8건, 세탁 19건', reason: '12와 7은 청소 행의 값이고, 5와 3은 세탁 행의 값이에요.' },
+      { text: 'Reducer 1 · 청소 19건, 세탁 8건' },
+    ],
+    correctIndex: 3,
+    steps: [
+      '청소의 해시 4와 세탁의 해시 7을 각각 3으로 나누면 나머지가 모두 1이에요.',
+      'Reducer 1 안에서 청소 [12, 7]과 세탁 [5, 3]이 별도의 그룹으로 묶여요.',
+      '청소는 12 + 7 = 19, 세탁은 5 + 3 = 8로 집계돼요.',
+    ],
+  },
+  {
+    id: 'mr-inventory-signed-quantity',
+    conceptId: 'mr-reducer',
+    prompt: '품목 번호를 3으로 나눈 나머지가 Reducer 번호예요. +는 입고, −는 출고이고, 키마다 변동 수량을 그대로 더해요. 품목 11의 도착지와 최종 순변동은?',
+    table: {
+      caption: '품목별 재고 변동',
+      columns: ['Mapper', '품목 키', '변동 수량'],
+      rows: [
+        ['M0', '11', '+5'],
+        ['M0', '8', '+11'],
+        ['M1', '11', '−2'],
+        ['M1', '9', '+3'],
+        ['M2', '11', '+4'],
+      ],
+    },
+    choices: [
+      { text: 'Reducer 2 · +9개', reason: '입고만 더한 값이에요. 출고된 2개도 빼야 해요.' },
+      { text: 'Reducer 2 · +7개' },
+      { text: 'Reducer 2 · +18개', reason: '품목 8도 Reducer 2에 도착하지만 품목 11의 합에는 들어가지 않아요.' },
+      { text: 'Reducer 1 · +7개', reason: '품목 번호 11을 3으로 나누면 나머지가 2예요.' },
+    ],
+    correctIndex: 1,
+    steps: [
+      '키 11을 3으로 나눈 나머지가 2이므로 세 Mapper의 키 11 레코드는 Reducer 2로 모여요.',
+      '키 11의 값은 [+5, −2, +4]예요. 부호대로 더하면 +7개예요.',
+    ],
+  },
+  {
+    id: 'mr-partial-view-count',
+    conceptId: 'mr-shuffle',
+    prompt: '각 Mapper는 맡은 구간의 조회수를 먼저 세어 표의 값으로 보냈어요. 키를 3으로 나눈 나머지를 Reducer 번호로 쓰고, 같은 키의 값을 더해요. 콘텐츠 14의 도착지와 전체 조회수는?',
+    table: {
+      caption: '입력 구간별 조회수 중간 출력',
+      columns: ['Mapper', '콘텐츠 키', '구간 조회수'],
+      rows: [
+        ['M0', '14', '6'],
+        ['M0', '8', '4'],
+        ['M1', '14', '2'],
+        ['M1', '12', '3'],
+        ['M2', '14', '5'],
+        ['M2', '19', '7'],
+      ],
+    },
+    choices: [
+      { text: 'Reducer 2 · 8회', reason: 'M0과 M1의 값에 M2가 센 5회도 더해야 해요.' },
+      { text: 'Reducer 1 · 13회', reason: '14를 3으로 나눈 나머지는 2예요.' },
+      { text: 'Reducer 2 · 17회', reason: '같은 Reducer의 콘텐츠 8 조회수 4회는 별도 키의 값이에요.' },
+      { text: 'Reducer 2 · 13회' },
+    ],
+    correctIndex: 3,
+    steps: [
+      '14를 3으로 나눈 나머지는 2예요. 키 14는 어느 Mapper가 보냈든 Reducer 2로 가요.',
+      '표의 값 하나는 해당 구간의 조회수예요. 키 14의 전체 조회수는 6 + 2 + 5 = 13회예요.',
+    ],
+  },
+  {
+    id: 'mr-keywise-maximum',
+    conceptId: 'mr-reducer',
+    prompt: '센서 키를 4로 나눈 나머지가 Reducer 번호예요. 이번 작업은 키별 온도의 최댓값을 출력해요. 센서 21의 결과가 기록될 Reducer와 온도는?',
+    table: {
+      caption: '세 Mapper의 온도 중간 출력',
+      columns: ['Mapper', '센서 키', '온도(°C)'],
+      rows: [
+        ['M0', '21', '12'],
+        ['M0', '9', '40'],
+        ['M1', '21', '27'],
+        ['M1', '14', '31'],
+        ['M2', '21', '19'],
+      ],
+    },
+    choices: [
+      { text: 'Reducer 1 · 27°C' },
+      { text: 'Reducer 1 · 40°C', reason: '40°C는 같은 Reducer에 도착하는 센서 9의 값이에요.' },
+      { text: 'Reducer 1 · 58°C', reason: '58은 센서 21의 값 세 개를 더한 값이에요. 여기서는 가장 큰 값을 골라요.' },
+      { text: 'Reducer 2 · 27°C', reason: '센서 키 21을 4로 나누면 나머지가 1이에요.' },
+    ],
+    correctIndex: 0,
+    steps: [
+      '21을 4로 나누면 나머지가 1이므로 센서 21의 값은 Reducer 1로 가요.',
+      '센서 21의 그룹 [12, 27, 19]에서 가장 큰 값인 27°C를 출력해요.',
+    ],
+  },
+  {
+    id: 'mr-streaming-last-key',
+    conceptId: 'mr-reducer',
+    prompt: '키를 3으로 나눈 나머지가 Reducer 번호예요. 각 Reducer는 키를 숫자 오름차순으로 받아 키별 합을 출력하고, 입력이 끝날 때 마지막 그룹을 기록해요. 키 18이 도착한 Reducer에서 마지막으로 기록하는 행은?',
+    table: {
+      caption: 'Shuffle 이전의 중간 출력',
+      columns: ['Mapper', '숫자 키', '값'],
+      rows: [
+        ['M0', '18', '2'],
+        ['M0', '12', '5'],
+        ['M1', '16', '8'],
+        ['M1', '18', '7'],
+        ['M2', '12', '4'],
+        ['M2', '18', '3'],
+      ],
+    },
+    choices: [
+      { text: 'Reducer 0 · (18, 12)' },
+      { text: 'Reducer 0 · (12, 9)', reason: '숫자 오름차순이면 키 12는 키 18보다 먼저 출력돼요.' },
+      { text: 'Reducer 0 · (18, 9)', reason: '키 18이 받은 2와 7에 M2의 값 3도 더해야 해요.' },
+      { text: 'Reducer 1 · (18, 12)', reason: '18은 3의 배수라 Reducer 0에 도착해요.' },
+    ],
+    correctIndex: 0,
+    steps: [
+      '키 12와 18은 둘 다 3으로 나눈 나머지가 0이라 Reducer 0에 도착해요. 키 16은 Reducer 1로 가요.',
+      'Reducer 0에서 숫자 오름차순으로 키 12의 그룹 다음에 키 18의 그룹을 받아요.',
+      '입력이 끝나면 마지막 키 18의 합인 2 + 7 + 3 = 12를 (18, 12)로 기록해요.',
+    ],
+  },
+  {
+    id: 'mr-merge-weighted-average',
+    conceptId: 'mr-shuffle',
+    prompt: 'Reducer 번호는 키 해시를 3으로 나눈 나머지예요. 같은 키의 점수 합끼리, 기록 수끼리 각각 더한 뒤 전체 점수 합을 전체 기록 수로 나눠요. 영화 키의 도착지와 최종 평균은?',
+    table: {
+      caption: '유형별 점수의 부분 집계',
+      columns: ['Mapper', '유형 키', '키 해시', '(점수 합, 기록 수)'],
+      rows: [
+        ['M0', '영화', '10', '(4, 2)'],
+        ['M0', '시리즈', '7', '(16, 2)'],
+        ['M1', '영화', '10', '(10, 2)'],
+        ['M1', '클립', '9', '(6, 2)'],
+        ['M2', '영화', '10', '(48, 6)'],
+      ],
+    },
+    choices: [
+      { text: 'Reducer 1 · 5점', reason: '각 구간 평균 2·5·8을 같은 비중으로 평균 내면 구간마다 다른 기록 수가 반영되지 않아요.' },
+      { text: 'Reducer 1 · 6.5점', reason: '시리즈도 Reducer 1에 오지만 영화의 점수와 기록 수에는 포함하지 않아요.' },
+      { text: 'Reducer 1 · 6.2점' },
+      { text: 'Reducer 2 · 6.2점', reason: '영화의 해시 10을 3으로 나눈 나머지는 1이에요.' },
+    ],
+    correctIndex: 2,
+    steps: [
+      '영화의 해시 10을 3으로 나눈 나머지가 1이므로 영화 레코드는 모두 Reducer 1로 가요.',
+      '영화 그룹만 골라 점수 합은 4 + 10 + 48 = 62, 기록 수는 2 + 2 + 6 = 10으로 모아요.',
+      '62점을 10건으로 나누면 영화의 전체 평균은 6.2점이에요.',
+    ],
+  },
+]

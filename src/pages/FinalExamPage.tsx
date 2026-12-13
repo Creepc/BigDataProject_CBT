@@ -2,8 +2,9 @@ import { BookOpen, Check, ChevronDown, CircleHelp, ClipboardList, RotateCcw } fr
 import { useEffect, useId, useRef, useState } from 'react'
 import { QuestionVisual } from '@/components/QuestionVisual'
 import { ExamProcessVisual } from '@/components/finalExam/ExamProcessVisual'
+import { PromptTable } from '@/components/finalExam/PromptTable'
 import { ProgressBar, SearchInput } from '@/components/ui'
-import { conceptById, finalExamConcepts, finalExamRounds, finalExamTopics, type FinalExamQuestion, type FinalExamRound } from '@/data/finalExam'
+import { conceptById, finalExamConcepts, finalExamRounds, finalExamSets, finalExamTablePractice, finalExamTopics, type FinalExamQuestion, type FinalExamRound } from '@/data/finalExam'
 import { finalExamExamples } from '@/data/finalExam/examples'
 import type { ExamConcept } from '@/data/finalExam/types'
 import { emptyFinalExamAttempt, persistFinalExamProgress, readFinalExamProgress, scoreFinalExamRound, type FinalExamAttempt } from '@/lib/finalExamProgress'
@@ -155,6 +156,7 @@ function FinalExamPlayer({ round, attempt, onChange, onReset, showConcept }: {
   const solutionOpen = (attempt.submitted || startedWithHelp) && !closedSolutions.includes(question.id)
   const score = scoreFinalExamRound(round, attempt)
   const total = round.questions.length
+  const title = round.title ?? `${round.number}회 모의고사`
 
   useEffect(() => {
     if (focusNextQuestion.current) {
@@ -183,11 +185,11 @@ function FinalExamPlayer({ round, attempt, onChange, onReset, showConcept }: {
   }
 
   return (
-    <section className="space-y-4" aria-label={`${round.number}회 모의고사`}>
+    <section className="space-y-4" aria-label={title}>
       <div className="surface p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="section-title">{round.number}회 모의고사</h2>
+            <h2 className="section-title">{title}</h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300" aria-live="polite">
               {attempt.submitted ? `${score.score}점 · ${score.correct}/${total} 정답 · 풀이 미열람 정답 ${score.unaidedCorrect}개` : `${score.answered}/${total} 응답 · 풀이 열람 ${score.revealed}문항`}
             </p>
@@ -230,6 +232,7 @@ function FinalExamPlayer({ round, attempt, onChange, onReset, showConcept }: {
           <p className="mb-3 text-sm font-bold text-cobalt dark:text-blue-300">문제 {attempt.current + 1} / {total}</p>
           <h3 ref={heading} tabIndex={-1} className="scroll-mt-20 whitespace-pre-line break-words text-lg font-extrabold leading-8 md:text-xl">{question.prompt}</h3>
           {question.visual && <QuestionVisual visual={question.visual} showValues />}
+          {question.table && <PromptTable {...question.table} />}
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">정답 하나를 선택하세요.</p>
           <fieldset className="mt-5 space-y-2" disabled={attempt.submitted}>
             <legend className="sr-only">선택지</legend>
@@ -300,10 +303,13 @@ export function FinalExamPage({ params, navigate }: {
 }) {
   const [progress, setProgress] = useState(readFinalExamProgress)
   const [storageAvailable, setStorageAvailable] = useState(true)
-  const round = finalExamRounds.find((item) => item.id === params.round)
+  const round = finalExamSets.find((item) => item.id === params.round)
   const conceptPanel = params.section === 'concepts'
   const activeConcept = conceptById.has(params.concept) ? params.concept : undefined
   const attempt = round ? progress[round.id] ?? emptyFinalExamAttempt() : undefined
+  const practice = progress[finalExamTablePractice.id]
+  const practiceStats = practice ? scoreFinalExamRound(finalExamTablePractice, practice) : undefined
+  const practiceAction = practice?.submitted ? '결과 보기' : practice ? '이어 풀기' : '시작하기'
   const go = (next?: Record<string, string>) => navigate({ view: 'final-exam', params: next })
   const saveAttempt = (roundId: string, value: FinalExamAttempt) => {
     const updated = { ...progress, ...readFinalExamProgress(), [roundId]: value }
@@ -343,6 +349,20 @@ export function FinalExamPage({ params, navigate }: {
             </div>
             <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">수업 범위로 새로 만든 예상 문제예요. 막히면 ‘풀이과정 보기’로 정답과 관련 개념을 확인하고, 나중에 같은 회차를 다시 풀 수 있어요.</p>
           </div>
+          <article className="surface mb-4 flex flex-wrap items-center justify-between gap-3 border-blue-200 bg-blue-50/60 p-4 dark:border-blue-400/25 dark:bg-blue-950/25 sm:p-5">
+            <div>
+              <h3 className="text-base font-extrabold">{finalExamTablePractice.title}</h3>
+              <p className="mt-1 text-sm leading-6 text-slate-700 dark:text-slate-200">HDFS 사본 읽기와 MapReduce 키 분배·집계 · {finalExamTablePractice.questions.length}문항</p>
+              {practiceStats && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                {practice?.submitted
+                  ? `${practiceStats.score}점 · 풀이 미열람 정답 ${practiceStats.unaidedCorrect}개`
+                  : `${practiceStats.answered}/${finalExamTablePractice.questions.length} 응답`}
+              </p>}
+            </div>
+            <button type="button" className="button-primary" aria-label={`${finalExamTablePractice.title} ${practiceAction}`} onClick={() => go({ round: finalExamTablePractice.id })}>
+              {practiceAction}
+            </button>
+          </article>
           <div className="grid gap-3 md:grid-cols-2">
             {finalExamRounds.map((item) => {
               const state = progress[item.id]

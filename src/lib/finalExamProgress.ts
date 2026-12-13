@@ -1,4 +1,4 @@
-import { finalExamRounds, type FinalExamRound } from '@/data/finalExam'
+import { finalExamSets, type FinalExamRound } from '@/data/finalExam'
 
 export interface FinalExamAttempt {
   answers: Record<string, number>
@@ -21,7 +21,7 @@ export function readFinalExamProgress(): FinalExamProgress {
   try {
     const stored = JSON.parse(window.localStorage.getItem(storageKey) ?? '{}')
     const progress: FinalExamProgress = {}
-    for (const round of finalExamRounds) {
+    for (const round of finalExamSets) {
       const attempt = stored?.[round.id]
       if (!attempt || typeof attempt !== 'object') continue
       const answers: Record<string, number> = {}
