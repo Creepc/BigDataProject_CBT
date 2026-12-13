@@ -4,15 +4,22 @@ import { QuestionVisual } from '@/components/QuestionVisual'
 import { ExamProcessVisual } from '@/components/finalExam/ExamProcessVisual'
 import { PromptTable } from '@/components/finalExam/PromptTable'
 import { ProgressBar, SearchInput } from '@/components/ui'
-import { conceptById, finalExamConcepts, finalExamNewScope, finalExamRounds, finalExamSets, finalExamTablePractice, finalExamTopics, type FinalExamQuestion, type FinalExamRound } from '@/data/finalExam'
+import {
+  conceptById, finalExamConcepts, finalExamFocusedRounds, finalExamNewScope, finalExamRounds,
+  finalExamSets, finalExamTablePractice, finalExamTopics, type FinalExamQuestion, type FinalExamRound,
+} from '@/data/finalExam'
 import { finalExamExamples } from '@/data/finalExam/examples'
 import type { ExamConcept } from '@/data/finalExam/types'
 import { emptyFinalExamAttempt, persistFinalExamProgress, readFinalExamProgress, scoreFinalExamRound, type FinalExamAttempt } from '@/lib/finalExamProgress'
 import type { NavigationTarget } from '@/types'
 
 const choiceNumbers = ['①', '②', '③', '④']
+const [focusedRound2, focusedRound3, focusedRound4] = finalExamFocusedRounds
 const focusedPractice = [
-  { set: finalExamNewScope, description: '이전 범위 4문항 · 타이타닉부터 MapReduce까지 16문항' },
+  { set: finalExamNewScope, description: '1회 · 이전 범위 4문항 · 타이타닉부터 MapReduce까지 16문항' },
+  { set: focusedRound2, description: '20문항 · 집단별 생존율 · HDFS 복제와 장애 · MapReduce 기본 흐름' },
+  { set: focusedRound3, description: '20문항 · 전처리와 검증 · 하둡 구성 · Streaming과 부분 집계' },
+  { set: focusedRound4, description: '20문항 · PCA 해석 · 하둡 실습 점검 · 셔플과 파티션 응용' },
   { set: finalExamTablePractice, description: `HDFS 사본 읽기와 MapReduce 키 분배·집계 · ${finalExamTablePractice.questions.length}문항` },
 ]
 
@@ -112,6 +119,7 @@ function Solution({ question, concept, id, showConcept }: {
   id: string
   showConcept: (concept: string) => void
 }) {
+  const related = question.relatedConceptIds?.map((id) => conceptById.get(id))
   return (
     <section id={id} className="mt-4 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 dark:border-blue-400/25 dark:bg-blue-950/35 sm:p-5" aria-label="정답과 풀이 과정">
       <h3 className="text-lg font-extrabold text-cobalt dark:text-blue-200">정답 {choiceNumbers[question.correctIndex]} {question.options[question.correctIndex]}</h3>
@@ -133,6 +141,12 @@ function Solution({ question, concept, id, showConcept }: {
         <div className="mt-5 border-t border-blue-200 pt-4 dark:border-blue-400/25">
           <h4 className="mb-2 text-base font-extrabold">관련 개념 · {concept.title}</h4>
           <ConceptBody concept={concept} />
+          {related?.map((item) => item && (
+            <details key={item.id} className="mt-3 rounded-lg border border-blue-200 bg-white/65 dark:border-blue-400/25 dark:bg-slate-950/35">
+              <summary className="cursor-pointer px-3 py-2 text-sm font-bold">{item.title}</summary>
+              <div className="px-3 pb-3"><ConceptBody concept={item} /></div>
+            </details>
+          ))}
           <WorkedExample conceptId={concept.id} />
           <button type="button" className="button-secondary mt-4" onClick={() => showConcept(concept.id)}>개념 정리에서 보기</button>
         </div>
@@ -350,27 +364,29 @@ export function FinalExamPage({ params, navigate }: {
             </div>
             <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">수업 범위로 새로 만든 예상 문제예요. 막히면 ‘풀이과정 보기’로 정답과 관련 개념을 확인하고, 나중에 같은 회차를 다시 풀 수 있어요.</p>
           </div>
-          {focusedPractice.map(({ set, description }) => {
-            const state = progress[set.id]
-            const stats = state ? scoreFinalExamRound(set, state) : undefined
-            const action = state?.submitted ? '결과 보기' : state ? '이어 풀기' : '시작하기'
-            return (
-              <article key={set.id} className="surface mb-4 flex flex-wrap items-center justify-between gap-3 border-blue-200 bg-blue-50/60 p-4 dark:border-blue-400/25 dark:bg-blue-950/25 sm:p-5">
-                <div>
-                  <h3 className="text-base font-extrabold">{set.title}</h3>
-                  <p className="mt-1 text-sm leading-6 text-slate-700 dark:text-slate-200">{description}</p>
-                  {stats && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                    {state?.submitted
-                      ? `${stats.score}점 · 풀이 미열람 정답 ${stats.unaidedCorrect}개`
-                      : `${stats.answered}/${set.questions.length} 응답`}
-                  </p>}
-                </div>
-                <button type="button" className="button-primary" aria-label={`${set.title} ${action}`} onClick={() => go({ round: set.id })}>
-                  {action}
-                </button>
-              </article>
-            )
-          })}
+          <div className="mb-4 grid gap-3 md:grid-cols-2">
+            {focusedPractice.map(({ set, description }) => {
+              const state = progress[set.id]
+              const stats = state ? scoreFinalExamRound(set, state) : undefined
+              const action = state?.submitted ? '결과 보기' : state ? '이어 풀기' : '시작하기'
+              return (
+                <article key={set.id} className={`surface flex flex-wrap items-center justify-between gap-3 border-blue-200 bg-blue-50/60 p-4 dark:border-blue-400/25 dark:bg-blue-950/25 sm:p-5 ${set.id === finalExamTablePractice.id ? 'md:col-span-2' : ''}`}>
+                  <div>
+                    <h3 className="text-base font-extrabold">{set.title}</h3>
+                    <p className="mt-1 text-sm leading-6 text-slate-700 dark:text-slate-200">{description}</p>
+                    {stats && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                      {state?.submitted
+                        ? `${stats.score}점 · 풀이 미열람 정답 ${stats.unaidedCorrect}개`
+                        : `${stats.answered}/${set.questions.length} 응답`}
+                    </p>}
+                  </div>
+                  <button type="button" className="button-primary" aria-label={`${set.title} ${action}`} onClick={() => go({ round: set.id })}>
+                    {action}
+                  </button>
+                </article>
+              )
+            })}
+          </div>
           <div className="grid gap-3 md:grid-cols-2">
             {finalExamRounds.map((item) => {
               const state = progress[item.id]

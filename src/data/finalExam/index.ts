@@ -11,6 +11,9 @@ import { mapReduceTableQuestions } from './mapReduceTableQuestions'
 import { focus20Eda } from './focus20Eda'
 import { focus20Hadoop } from './focus20Hadoop'
 import { focus20MapReduce } from './focus20MapReduce'
+import { focus20Round2 } from './focus20Round2'
+import { focus20Round3 } from './focus20Round3'
+import { focus20Round4 } from './focus20Round4'
 import type { ExerciseTable } from './tableExerciseTypes'
 import type { ExamItem } from './types'
 
@@ -65,6 +68,7 @@ export const finalExamRounds = foundationsTopic.rounds.map((_, roundIndex) => {
 export interface FinalExamQuestion {
   id: string
   conceptId: string
+  relatedConceptIds?: readonly string[]
   prompt: string
   options: readonly string[]
   correctIndex: number
@@ -100,4 +104,11 @@ export const finalExamNewScope = {
   ],
 } satisfies FinalExamRound
 
-export const finalExamSets: readonly FinalExamRound[] = [...finalExamRounds, finalExamTablePractice, finalExamNewScope]
+export const finalExamFocusedRounds = [focus20Round2, focus20Round3, focus20Round4].map((questions, index) => {
+  const number = index + 2
+  return { id: `new-scope-20-${number}`, title: `새 범위 집중 모의고사 ${number}회`, questions }
+}) satisfies readonly FinalExamRound[]
+
+export const finalExamSets: readonly FinalExamRound[] = [
+  ...finalExamRounds, finalExamTablePractice, finalExamNewScope, ...finalExamFocusedRounds,
+]
