@@ -48,7 +48,7 @@ export default function App() {
       }
       case 'exam': return <ExamPage key={`${params.paper ?? 'custom'}-${params.review ?? 'take'}`} data={courseData} navigate={navigate} initialExamId={params.paper} reviewLatest={params.review === 'latest'} returnFinalLevel={params.level} />
       case 'final': return <FinalReviewPage key={params.level ?? 'standard'} data={courseData} navigate={navigate} initialLevel={params.level} />
-      case 'final-exam': return <FinalExamPage />
+      case 'final-exam': return <FinalExamPage params={params} navigate={navigate} />
       case 'wrong': return <WrongPage data={courseData} navigate={navigate} />
       case 'stats': return <StatsPage data={courseData} navigate={navigate} />
       case 'cards': return <CardsPage data={courseData} />

@@ -85,7 +85,7 @@ function HeatmapVisual({ visual, accessibleId }: { visual: Visual; accessibleId:
   </figure>
 }
 
-export function QuestionVisual({ visual, files = [] }: { visual: Visual; files?: SourceFile[] }) {
+export function QuestionVisual({ visual, files = [], showValues = false }: { visual: Visual; files?: SourceFile[]; showValues?: boolean }) {
   const accessibleId = useId()
   if (visual.kind === 'source-image') {
     const source = visual.sourceImage
@@ -190,13 +190,28 @@ export function QuestionVisual({ visual, files = [] }: { visual: Visual; files?:
           return <g key={`${label}-${index}`}>{visual.series.map((series, seriesIndex) => {
             const value = series.values[index] ?? 0
             const valueY = yAt(value)
-            return <rect key={`${series.name}-${seriesIndex}`} data-chart-mark={visual.kind} x={groupStart + seriesIndex * barWidth} y={Math.min(zeroY, valueY)} width={Math.max(0, histogram ? barWidth : barWidth - 2)} height={Math.abs(zeroY - valueY)} rx={histogram ? 0 : 4} fill={palette[seriesIndex % palette.length]} opacity=".9" />
+            const x = groupStart + seriesIndex * barWidth
+            const barY = Math.min(zeroY, valueY)
+            return <g key={`${series.name}-${seriesIndex}`}>
+              <rect data-chart-mark={visual.kind} x={x} y={barY} width={Math.max(0, histogram ? barWidth : barWidth - 2)} height={Math.abs(zeroY - valueY)} rx={histogram ? 0 : 4} fill={palette[seriesIndex % palette.length]} opacity=".9" />
+              {showValues && <text x={x + barWidth / 2} y={barY - 5} textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor">{formatValue(value)}</text>}
+            </g>
           })}<text x={plot.left + index * groupWidth + groupWidth / 2} y="224" textAnchor="middle" fontSize="9" fill="currentColor" opacity=".65">{histogram ? label : label.slice(0, 8)}</text></g>
         })}
 
         {visual.kind === 'line' && visual.series.map((series, seriesIndex) => {
           const points = series.values.map((value, index) => `${xAt(index, series.values.length)},${yAt(value)}`).join(' ')
-          return <g key={series.name}><polyline points={points} fill="none" stroke={palette[seriesIndex % palette.length]} strokeWidth="3" strokeLinejoin="round" />{series.values.map((value, index) => <circle key={index} cx={xAt(index, series.values.length)} cy={yAt(value)} r="4" fill={palette[seriesIndex % palette.length]} />)}</g>
+          return <g key={series.name}>
+            <polyline points={points} fill="none" stroke={palette[seriesIndex % palette.length]} strokeWidth="3" strokeLinejoin="round" />
+            {series.values.map((value, index) => {
+              const x = xAt(index, series.values.length)
+              const y = yAt(value)
+              return <g key={index}>
+                <circle cx={x} cy={y} r="4" fill={palette[seriesIndex % palette.length]} />
+                {showValues && <text x={x} y={y - 8} textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor">{formatValue(value)}</text>}
+              </g>
+            })}
+          </g>
         })}
 
         {hasComparableYearAxes && (
@@ -208,7 +223,12 @@ export function QuestionVisual({ visual, files = [] }: { visual: Visual; files?:
 
         {visual.kind === 'scatter' && visual.series.map((series, seriesIndex) => series.values.map((value, index) => {
           const xValue = series.xValues?.[index] ?? index
-          return <circle key={`${series.name}-${index}`} cx={scatterXAt(xValue)} cy={yAt(value)} r="5" fill={palette[seriesIndex % palette.length]} opacity=".75" />
+          const x = scatterXAt(xValue)
+          const y = yAt(value)
+          return <g key={`${series.name}-${index}`}>
+            <circle cx={x} cy={y} r="5" fill={palette[seriesIndex % palette.length]} opacity=".75" />
+            {showValues && <text x={x + (x > plot.right - 105 ? -7 : 7)} y={y - 7} textAnchor={x > plot.right - 105 ? 'end' : 'start'} fontSize="12" fontWeight="700" fill="currentColor">({xValue}, {value})</text>}
+          </g>
         }))}
 
         {visual.kind === 'box' && visual.series.map((series, seriesIndex) => {
