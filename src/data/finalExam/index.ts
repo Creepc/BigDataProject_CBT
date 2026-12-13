@@ -75,6 +75,7 @@ export interface FinalExamQuestion {
   steps: ExamItem[3]
   visual?: ExamItem[4]
   table?: ExerciseTable
+  solutionTable?: ExerciseTable
   optionReasons: readonly (string | undefined)[]
 }
 

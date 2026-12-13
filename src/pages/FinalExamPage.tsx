@@ -124,6 +124,7 @@ function Solution({ question, concept, id, showConcept }: {
     <section id={id} className="mt-4 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 dark:border-blue-400/25 dark:bg-blue-950/35 sm:p-5" aria-label="정답과 풀이 과정">
       <h3 className="text-lg font-extrabold text-cobalt dark:text-blue-200">정답 {choiceNumbers[question.correctIndex]} {question.options[question.correctIndex]}</h3>
       <h4 className="mt-4 font-bold">풀이 과정</h4>
+      {question.solutionTable && <PromptTable {...question.solutionTable} />}
       <ol className="mt-2 list-decimal space-y-2 pl-6 leading-7 text-slate-700 dark:text-slate-200">
         {question.steps.map((step, index) => <li key={index}>{step}</li>)}
       </ol>
