@@ -115,9 +115,17 @@ export const focus20Hadoop: readonly FinalExamQuestion[] = [
       'hdfs-site.xml · yarn-site.xml',
     ],
     correctIndex: 2,
+    solutionTable: {
+      caption: '실행 프레임워크와 셔플 서비스 설정',
+      columns: ['파일 이름', '설정 키', '값'],
+      rows: [
+        ['mapred-site.xml', 'mapreduce.framework.name', 'yarn'],
+        ['yarn-site.xml', 'yarn.nodemanager.aux-services', 'mapreduce_shuffle'],
+      ],
+    },
     steps: [
-      'MapReduce의 실행 프레임워크 설정인 mapreduce.framework.name은 mapred-site.xml에서 관리한다. 값이 yarn이면 YARN으로 실행한다.',
-      'NodeManager의 보조 서비스는 yarn-site.xml에서 관리한다. mapreduce_shuffle은 Reducer가 Mapper의 중간 결과를 가져가는 데 쓰인다.',
+      '설정 파일은 값의 이름보다 어떤 구성요소를 설정하는지 보고 고른다. 여기서는 MapReduce 작업을 어디서 실행할지 정하므로 mapred-site.xml에 적는다. yarn은 그 실행 환경으로 YARN을 선택하는 값이다.',
+      'yarn-site.xml은 YARN 구성요소의 동작을 설정한다. 여기에 mapreduce_shuffle을 NodeManager의 보조 서비스로 등록하면 Reducer가 Mapper의 중간 결과를 가져갈 수 있다.',
     ],
     optionReasons: [
       'MapReduce 실행 프레임워크와 NodeManager 보조 서비스의 설정 파일 순서가 바뀌었다.',
