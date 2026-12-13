@@ -5,7 +5,7 @@ import { ExamProcessVisual } from '@/components/finalExam/ExamProcessVisual'
 import { PromptTable } from '@/components/finalExam/PromptTable'
 import { ProgressBar, SearchInput } from '@/components/ui'
 import {
-  conceptById, finalExamConcepts, finalExamFocusedRounds, finalExamNewScope, finalExamRounds,
+  conceptById, finalExamCommandPractice, finalExamConcepts, finalExamFocusedRounds, finalExamNewScope, finalExamRounds,
   finalExamSets, finalExamTablePractice, finalExamTopics, type FinalExamQuestion, type FinalExamRound,
 } from '@/data/finalExam'
 import { finalExamExamples } from '@/data/finalExam/examples'
@@ -14,6 +14,7 @@ import { emptyFinalExamAttempt, persistFinalExamProgress, readFinalExamProgress,
 import type { NavigationTarget } from '@/types'
 
 const choiceNumbers = ['①', '②', '③', '④']
+const scoreFormat = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 })
 const [focusedRound2, focusedRound3, focusedRound4] = finalExamFocusedRounds
 const focusedPractice = [
   { set: finalExamNewScope, description: '1회 · 이전 범위 4문항 · 타이타닉부터 MapReduce까지 16문항' },
@@ -21,6 +22,7 @@ const focusedPractice = [
   { set: focusedRound3, description: '20문항 · 전처리와 검증 · 하둡 구성 · Streaming과 부분 집계' },
   { set: focusedRound4, description: '20문항 · PCA 해석 · 하둡 실습 점검 · 셔플과 파티션 응용' },
   { set: finalExamTablePractice, description: `HDFS 사본 읽기와 MapReduce 키 분배·집계 · ${finalExamTablePractice.questions.length}문항` },
+  { set: finalExamCommandPractice, description: `파일 복사·결과 확인·Streaming 실행 옵션 · ${finalExamCommandPractice.questions.length}문항` },
 ]
 
 function WorkedExample({ conceptId }: { conceptId: string }) {
@@ -120,6 +122,8 @@ function Solution({ question, concept, id, showConcept }: {
   showConcept: (concept: string) => void
 }) {
   const related = question.relatedConceptIds?.map((id) => conceptById.get(id))
+  const hasCorrectReason = Boolean(question.optionReasons[question.correctIndex])
+  const optionExplanationTitle = hasCorrectReason ? '보기별 해설' : '오답 해설'
   return (
     <section id={id} className="mt-4 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 dark:border-blue-400/25 dark:bg-blue-950/35 sm:p-5" aria-label="정답과 풀이 과정">
       <h3 className="text-lg font-extrabold text-cobalt dark:text-blue-200">정답 {choiceNumbers[question.correctIndex]} {question.options[question.correctIndex]}</h3>
@@ -129,12 +133,15 @@ function Solution({ question, concept, id, showConcept }: {
         {question.steps.map((step, index) => <li key={index}>{step}</li>)}
       </ol>
       <ExamProcessVisual key={question.id} conceptId={question.conceptId} />
-      <h4 className="mt-5 font-bold">오답 해설</h4>
-      <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
+      <h4 className="mt-5 font-bold">{optionExplanationTitle}</h4>
+      <ul aria-label={optionExplanationTitle} className="mt-2 space-y-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
         {question.optionReasons.map((reason, index) => reason && (
           <li key={index} className="flex gap-2 rounded-lg bg-white/70 px-3 py-2 dark:bg-slate-950/35">
             <span className="shrink-0 font-extrabold text-slate-800 dark:text-slate-100">{choiceNumbers[index]}</span>
-            <span className="min-w-0 break-words">{reason}</span>
+            <span className="min-w-0 break-words">
+              {index === question.correctIndex && <strong className="mr-2 text-emerald-700 dark:text-emerald-300">정답</strong>}
+              {reason}
+            </span>
           </li>
         ))}
       </ul>
@@ -210,7 +217,7 @@ function FinalExamPlayer({ round, attempt, onChange, onReset, showConcept }: {
           <div>
             <h2 className="section-title">{title}</h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300" aria-live="polite">
-              {attempt.submitted ? `${score.score}점 · ${score.correct}/${total} 정답 · 풀이 미열람 정답 ${score.unaidedCorrect}개` : `${score.answered}/${total} 응답 · 풀이 열람 ${score.revealed}문항`}
+              {attempt.submitted ? `${scoreFormat.format(score.score)}점 · ${score.correct}/${total} 정답 · 풀이 미열람 정답 ${score.unaidedCorrect}개` : `${score.answered}/${total} 응답 · 풀이 열람 ${score.revealed}문항`}
             </p>
           </div>
           <button type="button" className={attempt.submitted ? 'button-secondary' : 'button-primary'} onClick={(event) => {
@@ -371,13 +378,13 @@ export function FinalExamPage({ params, navigate }: {
               const stats = state ? scoreFinalExamRound(set, state) : undefined
               const action = state?.submitted ? '결과 보기' : state ? '이어 풀기' : '시작하기'
               return (
-                <article key={set.id} className={`surface flex flex-wrap items-center justify-between gap-3 border-blue-200 bg-blue-50/60 p-4 dark:border-blue-400/25 dark:bg-blue-950/25 sm:p-5 ${set.id === finalExamTablePractice.id ? 'md:col-span-2' : ''}`}>
+                <article key={set.id} className={`surface flex flex-wrap items-center justify-between gap-3 border-blue-200 bg-blue-50/60 p-4 dark:border-blue-400/25 dark:bg-blue-950/25 sm:p-5 ${set.id === finalExamTablePractice.id || set.id === finalExamCommandPractice.id ? 'md:col-span-2' : ''}`}>
                   <div>
                     <h3 className="text-base font-extrabold">{set.title}</h3>
                     <p className="mt-1 text-sm leading-6 text-slate-700 dark:text-slate-200">{description}</p>
                     {stats && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                       {state?.submitted
-                        ? `${stats.score}점 · 풀이 미열람 정답 ${stats.unaidedCorrect}개`
+                        ? `${scoreFormat.format(stats.score)}점 · 풀이 미열람 정답 ${stats.unaidedCorrect}개`
                         : `${stats.answered}/${set.questions.length} 응답`}
                     </p>}
                   </div>

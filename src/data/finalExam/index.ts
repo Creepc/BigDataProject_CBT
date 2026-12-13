@@ -14,6 +14,7 @@ import { focus20MapReduce } from './focus20MapReduce'
 import { focus20Round2 } from './focus20Round2'
 import { focus20Round3 } from './focus20Round3'
 import { focus20Round4 } from './focus20Round4'
+import { commandPractice } from './commandPractice'
 import type { ExerciseTable } from './tableExerciseTypes'
 import type { ExamItem } from './types'
 
@@ -110,6 +111,12 @@ export const finalExamFocusedRounds = [focus20Round2, focus20Round3, focus20Roun
   return { id: `new-scope-20-${number}`, title: `새 범위 집중 모의고사 ${number}회`, questions }
 }) satisfies readonly FinalExamRound[]
 
+export const finalExamCommandPractice = {
+  id: 'command-practice',
+  title: 'HDFS·Streaming 명령어 연습',
+  questions: commandPractice,
+} satisfies FinalExamRound
+
 export const finalExamSets: readonly FinalExamRound[] = [
-  ...finalExamRounds, finalExamTablePractice, finalExamNewScope, ...finalExamFocusedRounds,
+  ...finalExamRounds, finalExamTablePractice, finalExamNewScope, ...finalExamFocusedRounds, finalExamCommandPractice,
 ]

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import { conceptById, finalExamFocusedRounds, finalExamNewScope, finalExamRounds, finalExamSets, finalExamTablePractice } from '@/data/finalExam'
+import { conceptById, finalExamCommandPractice, finalExamFocusedRounds, finalExamNewScope, finalExamRounds, finalExamSets, finalExamTablePractice } from '@/data/finalExam'
 import { focus20Eda } from '@/data/finalExam/focus20Eda'
 import { emptyFinalExamAttempt, persistFinalExamProgress, readFinalExamProgress, scoreFinalExamRound } from '@/lib/finalExamProgress'
 import { FinalExamPage } from '@/pages/FinalExamPage'
@@ -13,7 +13,7 @@ describe('20-question final exam focused on the new scope', () => {
     const later = questions.filter((question) => !earlier.includes(question))
     const all = finalExamSets.flatMap((set) => set.questions)
 
-    expect(finalExamSets).toEqual([...finalExamRounds, finalExamTablePractice, finalExamNewScope, ...finalExamFocusedRounds])
+    expect(finalExamSets).toEqual([...finalExamRounds, finalExamTablePractice, finalExamNewScope, ...finalExamFocusedRounds, finalExamCommandPractice])
     expect(new Set(all.map(({ id }) => id)).size).toBe(all.length)
     const oldPrompts = new Set(all.filter((question) => !questions.includes(question)).map(({ prompt }) => prompt))
     expect(questions.every(({ prompt }) => !oldPrompts.has(prompt))).toBe(true)
@@ -49,7 +49,8 @@ describe('20-question final exam focused on the new scope', () => {
   })
 
   it('keeps published question identities and answer positions and connects the four focused sets to concept review', () => {
-    const answerKeys = finalExamSets.map(({ id, questions }) => [id, questions.map(({ id, correctIndex }) => [id, correctIndex])])
+    const answerKeys = finalExamSets.filter(({ id }) => id !== finalExamCommandPractice.id)
+      .map(({ id, questions }) => [id, questions.map(({ id, correctIndex }) => [id, correctIndex])])
     expect(createHash('sha256').update(JSON.stringify(answerKeys)).digest('hex'))
       .toBe('abf3af1aef032961e4caa572cd58af2bc1eebbc821472ed04df9794a05814738')
     expect(finalExamFocusedRounds).toHaveLength(3)
