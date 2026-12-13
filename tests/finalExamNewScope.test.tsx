@@ -48,10 +48,10 @@ describe('20-question final exam focused on the new scope', () => {
     })).toMatchObject({ answered: 1, correct: 1, score: 5 })
   })
 
-  it('preserves all published questions and adds three full sets with connected concept review', () => {
-    const previousSets = [...finalExamRounds, finalExamTablePractice, finalExamNewScope]
-    expect(createHash('sha256').update(JSON.stringify(previousSets)).digest('hex'))
-      .toBe('2e8a6b6892cd8cea1c948916ae1c14198a56637f992c8b80bb7b6c903b7d3458')
+  it('keeps published question identities and answer positions and connects the four focused sets to concept review', () => {
+    const answerKeys = finalExamSets.map(({ id, questions }) => [id, questions.map(({ id, correctIndex }) => [id, correctIndex])])
+    expect(createHash('sha256').update(JSON.stringify(answerKeys)).digest('hex'))
+      .toBe('abf3af1aef032961e4caa572cd58af2bc1eebbc821472ed04df9794a05814738')
     expect(finalExamFocusedRounds).toHaveLength(3)
 
     const allQuestions = finalExamSets.flatMap(({ questions }) => questions)

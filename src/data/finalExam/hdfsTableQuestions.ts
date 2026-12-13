@@ -4,7 +4,7 @@ export const hdfsTableQuestions: readonly TableExercise[] = [
   {
     id: 'hdfs-read-backup',
     conceptId: 'hadoop-failures',
-    prompt: 'DataNode A가 멈췄다. 표를 보고 클라이언트가 B2를 읽을 수 있는 곳을 고르시오.',
+    prompt: 'DataNode A가 멈췄다. 재복제가 아직 시작되지 않았고 나머지 노드와 표에 적힌 그 노드들의 사본은 정상이다. 클라이언트가 B2를 어디서 읽을 수 있는가?',
     table: {
       caption: '장애 직전의 블록별 사본 위치',
       columns: ['블록', '사본 위치'],
@@ -25,7 +25,7 @@ export const hdfsTableQuestions: readonly TableExercise[] = [
   {
     id: 'hdfs-full-file-order',
     conceptId: 'hadoop-read',
-    prompt: '파일의 블록 순서는 B1 → B2 → B3이다. DataNode B가 멈췄고, 살아 있는 사본이 여럿이면 C가 A보다 가깝다. 블록별로 읽을 DataNode를 순서대로 고르시오.',
+    prompt: '파일의 블록 순서는 B1 → B2 → B3이다. DataNode B가 멈췄고 아직 재복제하지 않았다. A와 C의 사본은 정상이다. 정상 사본이 여럿이면 클라이언트에 더 가까운 것을 우선 읽고, C가 A보다 가깝다. 블록별로 읽을 DataNode를 순서대로 고르시오.',
     table: {
       caption: '장애 직전의 DataNode별 보유 블록',
       columns: ['DataNode', '보유 블록'],
@@ -46,7 +46,7 @@ export const hdfsTableQuestions: readonly TableExercise[] = [
   {
     id: 'hdfs-nearest-valid-replica',
     conceptId: 'hadoop-read',
-    prompt: '클라이언트에서 가까운 순서는 B → C → D → A다. B가 멈췄을 때 블록 P2의 유효한 사본 중 가장 가까운 것을 어디서 읽어야 하는가?',
+    prompt: '클라이언트에서 가까운 순서는 B → C → D → A다. B만 멈췄고 나머지 사본은 정상이다. 아직 재복제하지 않았다면 블록 P2의 유효한 사본 중 가장 가까운 것은 어디에 있는가?',
     table: {
       caption: '장애 직전의 블록별 사본 위치',
       columns: ['블록', '사본 위치'],
@@ -67,7 +67,7 @@ export const hdfsTableQuestions: readonly TableExercise[] = [
   {
     id: 'hdfs-incomplete-file',
     conceptId: 'hadoop-failures',
-    prompt: '표는 장애 직전의 실제 사본이다. Y2는 재복제를 기다리는 중이라 A에 한 벌만 있었다. A가 멈춘 직후 읽을 수 있는 파일과 읽기 경로를 고르시오. 각 파일의 블록 순서는 1 → 2다.',
+    prompt: '표는 장애 직전의 정상 사본이다. Y2는 재복제를 기다리는 중이라 A에 한 벌만 있었다. A만 멈췄고 아직 사본 배치가 바뀌지 않았다. 끝까지 읽을 수 있는 파일과 읽기 경로를 고르시오. 각 파일의 블록 순서는 1 → 2다.',
     table: {
       caption: '파일별 블록과 실제 사본 위치',
       columns: ['파일', '블록', '사본 위치'],
@@ -88,7 +88,7 @@ export const hdfsTableQuestions: readonly TableExercise[] = [
   {
     id: 'hdfs-rack-read',
     conceptId: 'hadoop-topology',
-    prompt: '클라이언트는 랙 1에 있고, 같은 랙에 살아 있는 사본이 있으면 그쪽을 선택한다. A가 멈춘 뒤 랙 2에서 읽어야 하는 블록과 DataNode를 빠짐없이 짝지은 것은?',
+    prompt: '클라이언트는 랙 1에 있고, 같은 랙에 정상 사본이 있으면 그쪽을 선택한다. A만 멈췄고 나머지 노드의 사본은 정상이다. 재복제하기 전 랙 2에서 읽어야 하는 블록과 DataNode를 빠짐없이 짝지은 것은?',
     table: {
       caption: '장애 직전의 랙과 DataNode별 보유 블록',
       columns: ['랙', 'DataNode', '보유 블록'],
@@ -109,7 +109,7 @@ export const hdfsTableQuestions: readonly TableExercise[] = [
   {
     id: 'hdfs-short-tail-after-outage',
     conceptId: 'hadoop-failures',
-    prompt: 'C가 멈췄다. B1 → B2 → B3으로 구성된 파일을 한 번 끝까지 읽을 때, 블록별 DataNode 순서와 실제 파일 내용의 크기를 고르시오.',
+    prompt: 'C만 멈췄고 나머지 사본은 정상이다. 재복제 전에 B1 → B2 → B3 순서로 파일을 한 번 끝까지 읽을 때, 블록별 DataNode 순서와 실제 파일 내용의 크기를 고르시오.',
     table: {
       caption: '장애 직전의 전체 사본과 블록별 크기',
       columns: ['논리 블록', '크기', '사본 위치'],
@@ -130,10 +130,10 @@ export const hdfsTableQuestions: readonly TableExercise[] = [
   {
     id: 'hdfs-read-before-repair',
     conceptId: 'hadoop-failures',
-    prompt: '모든 블록의 목표 복제 계수는 2다. C가 멈췄고 NameNode가 B2의 새 사본을 만들 위치로 빈 DataNode D를 정했다. 재복제 전 클라이언트가 B2를 읽을 곳과 복제 데이터의 이동 경로를 고르시오.',
+    prompt: '모든 블록의 목표 복제 계수는 2다. C만 멈췄고 나머지 사본은 정상이다. NameNode가 B2의 새 사본을 만들 위치로 빈 DataNode D를 정했다. 재복제 전 클라이언트가 B2를 읽을 곳과 이후 복제 데이터의 이동 경로를 고르시오.',
     table: {
-      caption: '새 사본을 만들기 전의 블록 배치',
-      columns: ['블록', '장애 직전의 사본 위치'],
+      caption: '장애 직전의 블록 배치',
+      columns: ['블록', '사본 위치'],
       rows: [['B1', 'A, C'], ['B2', 'B, C'], ['B3', 'A, B']],
     },
     choices: [
@@ -151,7 +151,7 @@ export const hdfsTableQuestions: readonly TableExercise[] = [
   {
     id: 'hdfs-resume-after-read-failure',
     conceptId: 'hadoop-read',
-    prompt: '파일은 B1 → B2 순서다. A에서 B1의 앞 6 MiB를 읽어 검증한 직후 A가 멈췄다. 이 예제에서는 검증한 내용은 다시 받지 않는다. 파일을 끝까지 읽으려면 남은 내용을 어디서 받아야 하는가?',
+    prompt: '파일은 B1 → B2 순서다. A에서 B1의 앞 6 MiB를 읽어 검증한 직후 A가 멈췄다. 나머지 사본은 정상이고 재복제는 시작하지 않았다. 검증한 내용을 다시 받지 않는다면 남은 내용을 어디서 얼마나 받아야 하는가?',
     table: {
       caption: '장애 직전의 블록 크기와 사본 위치',
       columns: ['블록', '크기', '사본 위치'],

@@ -241,7 +241,7 @@ export const focus20Round2: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus2-independent-file-blocks',
     conceptId: 'hadoop-blocks',
-    prompt: '블록 상한이 64 MiB인 HDFS에 65 MiB 파일 X와 63 MiB 파일 Y를 각각 저장한다. 두 파일 모두 실제 복제 계수 2를 충족한다. 두 파일의 합계 논리 블록 수, 사본 수, 내용 용량은?',
+    prompt: '블록 상한이 64 MiB인 HDFS에 65 MiB 파일 X와 63 MiB 파일 Y를 각각 저장한다. 모든 논리 블록은 실제로 두 벌씩 저장된다. 두 파일의 합계 논리 블록 수, 사본 수, 사본의 내용 용량은? 메타데이터와 체크섬은 제외한다.',
     options: ['2개 · 4개 · 256 MiB', '3개 · 6개 · 256 MiB', '3개 · 6개 · 384 MiB', '3개 · 3개 · 128 MiB'],
     correctIndex: 1,
     steps: [
@@ -249,7 +249,7 @@ export const focus20Round2: readonly FinalExamQuestion[] = [
       '논리 블록 3개에 사본이 각각 두 벌이므로 사본 수는 6개다. 내용 용량은 (65 + 63) × 2 = 256 MiB다.',
     ],
     optionReasons: [
-      '두 파일을 한 파일처럼 합쳐 128 MiB로 나눈 값이다. 파일별로 블록 수를 구해야 한다.',
+      '두 파일의 총길이 128 MiB를 한 파일처럼 64 MiB씩 나누면 두 블록이 나온다. HDFS는 파일별로 블록을 나눈다.',
       undefined,
       '384 MiB는 6개 사본을 모두 64 MiB로 센 값이다. 끝 블록은 실제 바이트만 복제한다.',
       '복제 계수 2를 반영해 사본 수와 내용 용량을 각각 두 배로 계산해야 한다.',
@@ -258,7 +258,7 @@ export const focus20Round2: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus2-shuffle-fetch-lists',
     conceptId: 'mr-shuffle',
-    prompt: '두 Mapper의 파티션별 출력이 아래와 같다. Reducer 1이 입력을 모두 가져간 직후, 실제 합산 전에 볼 키별 값 묶음은? 같은 키의 값 순서는 무시한다.',
+    prompt: '두 Mapper의 파티션별 출력이 아래와 같다. Reducer 1에 전달되는 키별 값 묶음은? 정렬과 그룹화가 끝났으며 Reduce의 합산은 아직 하지 않았다. 같은 키 안에서 값의 순서는 무시한다.',
     table: {
       caption: 'Mapper별 정렬 조각',
       columns: ['Mapper', '파티션 0', '파티션 1'],
@@ -307,7 +307,7 @@ export const focus20Round2: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus2-repair-capacity-priority',
     conceptId: 'hadoop-failures',
-    prompt: 'DataNode C가 멈췄다. 목표는 블록마다 사본을 서로 다른 노드에 두 벌 두는 것이다. 표의 D만 새 복제 대상으로 쓸 수 있고 여유 공간은 30 MiB다. 현재 파일 읽기와 재복제 가능 여부를 옳게 연결한 것은?',
+    prompt: 'DataNode C가 멈췄다. 목표는 블록마다 사본을 서로 다른 노드에 두 벌 두는 것이다. 새 사본은 현재 파일의 사본이 없는 DataNode D에만 만들 수 있고, D의 여유 공간은 30 MiB다. 이 문제에서는 블록 내용 용량만 센다. 재복제 전 파일을 끝까지 읽을 수 있는지와 D에 지금 새로 만들 수 있는 사본을 고르시오.',
     table: {
       caption: '장애 직전 블록 크기와 사본 위치',
       columns: ['블록', '크기', '사본 위치'],
@@ -406,7 +406,7 @@ export const focus20Round2: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus2-rack-placement-for-each-block',
     conceptId: 'hadoop-topology',
-    prompt: 'R1에는 A1·A2가 있고 R2에는 B1·B2가 있다. 세 블록으로 구성된 파일의 복제 계수는 2다. 한 랙 전체가 멈춰도 파일을 끝까지 읽을 수 있는 배치는?',
+    prompt: 'R1에는 A1·A2가 있고 R2에는 B1·B2가 있다. 세 블록의 정상 사본은 표에 표시된 두 벌씩이다. NameNode와 클라이언트는 두 랙의 장애에 영향을 받지 않는다. 어느 한 랙이 모두 멈춰도 나머지 랙에서 파일을 끝까지 읽을 수 있는 배치는?',
     table: {
       caption: '후보별 블록 사본 위치',
       columns: ['배치', '블록 X', '블록 Y', '블록 Z'],

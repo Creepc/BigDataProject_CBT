@@ -4,6 +4,21 @@ import { finalExamExamples } from '@/data/finalExam/examples'
 import { emptyFinalExamAttempt, scoreFinalExamRound } from '@/lib/finalExamProgress'
 
 describe('final exam practice', () => {
+  it('states the clock alignment and boundaries in the time-window questions', () => {
+    const questions = finalExamRounds.flatMap((round) => round.questions)
+    const cases = [
+      { id: 'term-2-foundations-8', expected: '[10:00, 10:05)' },
+      { id: 'term-4-foundations-3', expected: '[10:00, 10:10)과 [10:05, 10:15)' },
+    ]
+    for (const { id, expected } of cases) {
+      const question = questions.find((item) => item.id === id)
+      if (!question) throw new Error(`Missing time-window question ${id}`)
+      expect(question.prompt).toContain('매시 00분, 05분, 10분')
+      expect(question.prompt).toMatch(/시작.*포함.*끝.*제외/)
+      expect(question.options[question.correctIndex]).toBe(expected)
+    }
+  })
+
   it('keeps a specific explanation attached to each distractor after reordering', () => {
     for (const { topic, wrongReasons } of finalExamBanks) {
       const authoredQuestions = topic.rounds.flat()

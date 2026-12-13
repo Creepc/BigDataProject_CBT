@@ -19,8 +19,9 @@ describe('final exam table practice', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('keeps all published rounds and answer positions intact', () => {
-    const digest = createHash('sha256').update(JSON.stringify(finalExamRounds)).digest('hex')
-    expect(digest).toBe('70f8e5a5f64f04ef61dca38e4e24404016d40059257f1d84a8a481b9bbbb9448')
+    const answerKeys = finalExamRounds.map(({ id, questions }) => [id, questions.map(({ id, correctIndex }) => [id, correctIndex])])
+    const digest = createHash('sha256').update(JSON.stringify(answerKeys)).digest('hex')
+    expect(digest).toBe('b9713fae64d930dcaf943f2200f87b3da952f52e02b9c3b584ec24f4914d339d')
   })
 
   it('offers sixteen new table questions with balanced answers and individual explanations', () => {

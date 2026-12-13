@@ -4,7 +4,7 @@ export const focus20Hadoop: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus-hdfs-surviving-content',
     conceptId: 'hadoop-failures',
-    prompt: '표의 파일은 B1 → B2 → B3 순서다. DataNode B가 멈췄고 재복제는 아직 시작하지 않았다. 파일을 끝까지 읽을 수 있는지와, 동작 중인 노드에 남은 사본의 내용 용량 합계를 고르시오. 표에 없는 사본과 부가 용량은 제외한다.',
+    prompt: '표의 파일은 B1 → B2 → B3 순서다. DataNode B만 멈췄고 다른 노드와 그 사본은 정상이다. 재복제 전, 파일을 끝까지 읽을 수 있는지와 동작 중인 노드에 남은 사본의 내용 용량 합계를 고르시오. 표에 없는 사본과 부가 용량은 제외한다.',
     table: {
       caption: '장애 직전의 블록 크기와 사본 위치',
       columns: ['블록', '크기', '사본 위치'],
@@ -53,7 +53,7 @@ export const focus20Hadoop: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus-hdfs-replicas-and-maps',
     conceptId: 'hadoop-splits',
-    prompt: '같은 HDFS 파일을 읽는 작업 X와 Y의 조건이 표와 같다. 저장 상태는 그대로이고 작업 재시도는 없다. 저장된 전체 블록 사본 수와 처음 실행할 Map 태스크 수를 X, Y 순서대로 고르시오.',
+    prompt: '같은 HDFS 파일을 읽는 작업 X와 Y의 조건이 표와 같다. 저장 상태는 그대로다. 저장된 전체 블록 사본 수와 두 작업의 논리 Map 태스크 수를 X, Y 순서대로 고르시오.',
     table: {
       caption: '파일 저장 상태와 작업별 입력 분할',
       columns: ['항목', '설정 또는 관측값'],
@@ -74,7 +74,7 @@ export const focus20Hadoop: readonly FinalExamQuestion[] = [
       undefined,
       '3은 논리 블록 수다. 각 논리 블록의 사본 두 벌을 세면 6개다.',
       '블록은 저장 단위이고, 작업별 Map 수는 표의 입력 스플릿 수를 따른다.',
-      '두 번째 사본은 저장·읽기용이다. 같은 스플릿을 두 Map에서 실행할 이유가 없다.',
+      '사본은 저장·읽기용이다. 블록 사본이 두 벌이어도 입력 스플릿 하나당 논리 Map 태스크는 하나다.',
     ],
   },
   {
@@ -132,7 +132,7 @@ export const focus20Hadoop: readonly FinalExamQuestion[] = [
     prompt: '같은 입력 파일과 집계 규칙으로 WordCount를 실행했다. 시간은 입력 준비를 마친 뒤 실행 시작부터 종료까지 측정했다. 표에서 근거를 찾을 수 있는 판단은?',
     table: {
       caption: '로컬·YARN 실행별 소요 시간과 결과 검증',
-      columns: ['실행', 'real', 'user + sys', '종료 및 집계 결과'],
+      columns: ['실행', '경과 시간 (real)', '호출 명령의 CPU 시간 (user + sys)', '종료 및 집계 결과'],
       rows: [['로컬 파이프라인', '8초', '7초', '성공 · 검산 일치'], ['YARN 첫 실행', '6초', '1초', '실패 · 결과 없음'], ['YARN 재실행', '11초', '1초', '성공 · 검산 일치']],
     },
     options: [
@@ -149,7 +149,7 @@ export const focus20Hadoop: readonly FinalExamQuestion[] = [
     optionReasons: [
       undefined,
       '6초가 걸린 YARN 실행에는 검산 가능한 결과가 없었다.',
-      '1초는 측정한 CPU 시간 합계이며, 경과 시간은 11초다.',
+      '1초는 호출 명령에 기록된 CPU 시간 합계이고, 경과 시간은 11초다.',
       '표는 한 입력의 실행 기록이다. 입력 크기나 병렬도가 바뀌면 시간 차이도 달라질 수 있다.',
     ],
   },

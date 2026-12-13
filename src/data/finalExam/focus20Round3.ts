@@ -68,7 +68,7 @@ export const focus20Round3: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus3-titanic-fold-imputer',
     conceptId: 'eda-prep',
-    prompt: '가상 Titanic 분류에서 한 번의 학습·검증 분할을 표에 정리했다. Age 결측값을 중앙값으로 채운 뒤 모델을 학습한다. 어느 값으로 어느 부분의 결측을 채워야 검증 자료에 대한 정보 누수를 막을 수 있는가?',
+    prompt: '가상 Titanic 분류의 학습·검증 분할을 표에 정리했다. 학습과 검증에 같은 중앙값 대체 규칙을 적용하며, 두 부분 모두 Age 결측값을 채워야 한다. 검증 자료를 대체 규칙 학습에 사용하지 않으려면 어떻게 채워야 하는가?',
     table: {
       caption: '분할 후 각 부분의 Age 값',
       columns: ['구분', 'Age'],
@@ -98,7 +98,7 @@ export const focus20Round3: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus3-textinputformat-offset-per-file',
     conceptId: 'mr-input',
-    prompt: 'Java TextInputFormat으로 파일 두 개를 읽었다. 표의 숫자는 각 줄의 바이트 길이이며, 줄마다 표시된 길이 뒤에 1바이트 LF가 있다. 기본 입력 키인 줄 시작 오프셋으로 두 파일의 모든 줄을 한꺼번에 식별할 때 결과는?',
+    prompt: 'Java TextInputFormat으로 접두 바이트가 없는 파일 두 개를 읽었다. 각 파일은 첫 줄의 본문으로 시작하며, 표에 표시된 각 줄의 본문 뒤에는 1바이트 LF가 있다. 기본 입력 키인 줄 시작 오프셋으로 두 파일의 모든 줄을 한꺼번에 식별할 때 결과는?',
     table: {
       caption: '줄바꿈을 제외한 각 줄의 바이트 길이',
       columns: ['파일', '첫 줄', '둘째 줄'],
@@ -259,7 +259,7 @@ export const focus20Round3: readonly FinalExamQuestion[] = [
     id: 'term-focus3-streaming-final-key-log',
     conceptId: 'mr-streaming',
     relatedConceptIds: ['hadoop-streaming', 'base-stream'],
-    prompt: 'Streaming Reducer에서 키가 바뀔 때만 이전 키의 합계를 stdout에 쓴다. 표의 입력을 모두 읽은 뒤 최종 합계를 한 줄 더 쓰고, 각 그룹의 처리 로그도 남기려 한다. 정상 결과와 로그를 각각 보낼 곳은?',
+    prompt: '이 Hadoop Streaming 작업은 키와 값을 실제 탭으로 구분해 출력한다. Reducer가 키가 바뀔 때 이전 키의 합을 기록하고, 입력 끝에서도 마지막 키의 합을 기록하도록 고쳤다. 표의 입력을 처리하면서 각 그룹의 진단 로그도 남긴다면 결과와 로그를 어떻게 출력하는가?',
     table: {
       caption: '정렬되어 stdin으로 들어온 키와 값',
       columns: ['순서', '키', '값'],
@@ -418,7 +418,7 @@ export const focus20Round3: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus3-containers-count-two-layers',
     conceptId: 'hadoop-containers',
-    prompt: '실습에서는 물리 PC 한 대에서 Docker 컨테이너 A·B·C를 띄우고, 컨테이너마다 NodeManager를 하나씩 실행한다. 한 시점의 YARN 기록은 표와 같다. 그때의 컨테이너 수와 장애 범위에 대한 설명은?',
+    prompt: '실습에서는 물리 PC 한 대에서 Docker 컨테이너 A·B·C를 띄우고, 각각 NodeManager를 실행한다. 이 작업은 ApplicationMaster와 개별 Map·Reduce 태스크가 각각 별도의 YARN 컨테이너에서 실행되도록 설정했다. 표의 실행 중인 작업에 대해 두 종류의 컨테이너 수와 물리 PC 장애의 범위를 고르시오.',
     table: {
       caption: 'YARN에서 확인한 실행 단위',
       columns: ['Docker 노드', '실행 중인 YARN 컨테이너'],

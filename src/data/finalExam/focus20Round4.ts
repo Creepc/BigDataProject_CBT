@@ -60,7 +60,7 @@ export const focus20Round4: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus4-splits-with-retry',
     conceptId: 'hadoop-splits',
-    prompt: '표에 표시된 입력 스플릿마다 Map 태스크 하나가 만들어진다. S2의 첫 시도만 실패해 한 번 재실행했고 나머지는 첫 시도에 성공했다. 논리 Map 태스크 수와 실행 시도 횟수는?',
+    prompt: '표에 표시된 입력 스플릿마다 Map 태스크 하나가 만들어진다. S2의 첫 시도만 실패해 한 번 재실행했고 나머지는 첫 시도에 성공했다. 그 밖의 추가 시도는 없다. 논리 Map 태스크 수와 실행 시도 횟수는?',
     table: {
       caption: '가상 작업의 파일 배치와 입력 계획',
       columns: ['항목', '상태'],
@@ -82,11 +82,11 @@ export const focus20Round4: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus4-titanic-age-causal-claim',
     conceptId: 'eda-inference',
-    prompt: '가상 타이타닉 자료에서 나이가 기입된 승객을 나이대별로 나눴다. 팀원이 어린 승객의 생존율이 높으니 나이만 바꾸면 누구의 생존 결과도 같게 바뀐다고 주장한다. 표에서 바로 말할 수 있는 것은?',
+    prompt: '가상 타이타닉 자료에서 나이가 기록된 승객을 두 집단으로 나눴다. 첫 집단은 16세 미만, 둘째 집단은 16세 이상이다. 팀원이 두 집단의 생존율 차이가 나이만의 효과라고 주장한다. 표에서 근거를 찾을 수 있는 설명은?',
     table: {
       caption: '나이 정보가 있는 관측 승객의 생존 기록',
       columns: ['나이대', '승객 수', '생존자 수'],
-      rows: [['15세 이하', '25', '15'], ['16세 이상', '75', '30']],
+      rows: [['16세 미만', '25', '15'], ['16세 이상', '75', '30']],
     },
     options: [
       '어린 승객이 15명, 다른 집단이 30명 생존했으므로 어린 쪽의 생존율이 낮다.',
@@ -136,7 +136,7 @@ export const focus20Round4: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus4-ports-rpc-versus-web',
     conceptId: 'hadoop-ports',
-    prompt: 'Windows 호스트에서 NameNode 관리 화면을 열고 같은 호스트의 HDFS 클라이언트로 파일시스템에 접속한다. 표의 실습 설정을 기준으로 두 목적에 맞는 주소는?',
+    prompt: 'Windows 호스트에서 같은 컴퓨터의 컨테이너로 접속한다. 두 서비스 모두 호스트의 localhost에 표의 포트로 게시됐다. NameNode 관리 화면과 HDFS 클라이언트의 NameNode RPC 접속 주소를 순서대로 고르시오.',
     table: {
       caption: '가상 NameNode 컨테이너의 주소 설정',
       columns: ['서비스', '내부 포트', 'Windows 게시 포트'],
@@ -164,7 +164,7 @@ export const focus20Round4: readonly FinalExamQuestion[] = [
     id: 'term-focus4-genre-conditional-denominator',
     conceptId: 'eda-multivalue',
     relatedConceptIds: ['eda-source'],
-    prompt: '가상의 카탈로그에서 애니메이션으로 표시된 작품 중 코미디 표시도 있는 작품의 비율을 구한다. 장르 표기 앞뒤 공백과 동일 작품의 중복 장르는 제거한다. 분자와 분모는?',
+    prompt: '가상의 카탈로그 표에는 작품당 한 행이 있다. 애니메이션으로 표시된 작품 중 코미디 표시도 있는 작품의 비율을 구한다. 장르 표기 앞뒤 공백과 동일 작품의 중복 장르는 제거한다. 분자와 분모는?',
     table: {
       caption: '작품별 장르 문자열',
       columns: ['작품', '장르'],
@@ -236,7 +236,7 @@ export const focus20Round4: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus4-path-output-host',
     conceptId: 'hadoop-paths',
-    prompt: '컨테이너에서 분산 집계가 끝났다. Windows 편집기로 HDFS 결과 파일 하나를 열고 싶다. 작업 폴더는 표의 공유 폴더뿐이고 파일 이름은 result.txt로 한다. 어느 명령으로 목적지에 파일을 만들 수 있는가?',
+    prompt: '컨테이너에서 분산 집계가 끝났다. 컨테이너의 기본 파일시스템은 해당 HDFS로 설정되어 있고, /shared는 Windows 폴더와 연결된 쓰기 가능한 로컬 폴더다. 표의 HDFS 결과 파일을 이 공유 폴더에 result.txt로 새로 복사하는 명령은?',
     table: {
       caption: '가상 실습의 서로 다른 파일 경로',
       columns: ['공간', '경로'],
@@ -290,7 +290,7 @@ export const focus20Round4: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus4-numeric-file-merge',
     conceptId: 'mr-ordering',
-    prompt: '두 리듀서가 내부적으로 숫자 키를 오름차순 정렬했지만 해시 파티션을 썼다. 표의 두 출력으로 숫자 기준 전역 오름차순을 얻는 방법과 결과는?',
+    prompt: '해시 분배로 만든 두 리듀서의 출력이 표와 같다. 각 파일 안에서 숫자 키는 오름차순이다. 두 파일을 합쳐 숫자 기준 전역 오름차순을 얻는 방법과 결과는?',
     table: {
       caption: '리듀서별 출력 파일의 숫자 키',
       columns: ['출력 파일', '기록된 순서'],
@@ -364,7 +364,7 @@ export const focus20Round4: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus4-adjacent-reducer-flush',
     conceptId: 'hadoop-protocol',
-    prompt: '로컬 집계에서 Mapper가 아래 순서로 중간 레코드를 내보낸다. 키와 값은 실제 탭으로 구분돼 있다. Reducer는 키가 바뀔 때만 직전 합계를 출력하고 입력 끝에는 아무것도 하지 않는다. 모든 키의 합을 만들려면?',
+    prompt: '로컬 집계에서 Mapper가 아래 순서로 중간 레코드를 내보낸다. 키와 값은 실제 탭으로 구분돼 있다. Reducer는 같은 키가 이어질 때만 값을 누적하고, 키가 바뀔 때 직전 합계를 출력한다. 입력 끝에는 아무것도 하지 않는다. 모든 키의 합을 키마다 한 줄씩 출력하려면?',
     table: {
       caption: 'Mapper 출력 순서',
       columns: ['순번', '키', '값'],
@@ -392,7 +392,7 @@ export const focus20Round4: readonly FinalExamQuestion[] = [
     id: 'term-focus4-device-time-secondary',
     conceptId: 'mr-secondary',
     relatedConceptIds: ['mr-composite'],
-    prompt: 'MapReduce에서 한 장비의 관측을 시간순으로 모아 리듀서에 넘긴다. 중간 레코드는 실제 탭으로 나뉜 장비 ID, 시각, 측정값 세 필드다. 시각은 고정 폭 HH:MM이다. 원하는 순서와 묶음을 만드는 규칙은?',
+    prompt: 'MapReduce에서 같은 날의 관측을 장비별로 한 그룹에 모아 이른 시각부터 리듀서에 넘긴다. 레코드는 실제 탭으로 나눈 장비 ID, 시각, 측정값 세 필드다. 시각은 고정 폭 HH:MM이다. 이 순서와 그룹을 만드는 규칙은?',
     table: {
       caption: 'Mapper들이 내보낸 관측',
       columns: ['장비 ID', '시각', '측정값'],
@@ -420,7 +420,7 @@ export const focus20Round4: readonly FinalExamQuestion[] = [
   {
     id: 'term-focus4-group-label-coverage',
     conceptId: 'eda-grouping',
-    prompt: '가상 타이타닉 분석에서 생존 라벨이 있는 승객만 생존율의 분모에 넣는다. 누락 정도도 함께 보고하려고 한다. 표를 보고 어느 집단의 관측 생존율이 높은지와 그 집단의 라벨 확인 비율을 고르면?',
+    prompt: '가상 타이타닉 표에서 관측 생존율은 라벨이 있는 승객만 분모에 넣어 계산한다. 라벨 확인 비율은 전체 승객 중 생존 또는 사망으로 기록된 승객의 비율이다. 관측 생존율이 더 높은 집단과 그 집단의 라벨 확인 비율을 고르시오.',
     table: {
       caption: '두 집단의 생존 라벨 기록',
       columns: ['집단', '생존(1)', '사망(0)', '라벨 결측'],
