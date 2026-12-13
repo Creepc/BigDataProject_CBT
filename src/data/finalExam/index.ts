@@ -8,6 +8,9 @@ import { mapreduceTopic } from './mapreduce'
 import { mapreduceWrong } from './mapreduceWrong'
 import { hdfsTableQuestions } from './hdfsTableQuestions'
 import { mapReduceTableQuestions } from './mapReduceTableQuestions'
+import { focus20Eda } from './focus20Eda'
+import { focus20Hadoop } from './focus20Hadoop'
+import { focus20MapReduce } from './focus20MapReduce'
 import type { ExerciseTable } from './tableExerciseTypes'
 import type { ExamItem } from './types'
 
@@ -88,4 +91,13 @@ export const finalExamTablePractice = {
     })),
 } satisfies FinalExamRound
 
-export const finalExamSets: readonly FinalExamRound[] = [...finalExamRounds, finalExamTablePractice]
+export const finalExamNewScope = {
+  id: 'new-scope-20',
+  title: '새 범위 집중 모의고사',
+  questions: [
+    ...focus20Eda,
+    ...focus20Hadoop.flatMap((question, index) => [question, focus20MapReduce[index]]),
+  ],
+} satisfies FinalExamRound
+
+export const finalExamSets: readonly FinalExamRound[] = [...finalExamRounds, finalExamTablePractice, finalExamNewScope]

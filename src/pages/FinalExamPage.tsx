@@ -4,13 +4,17 @@ import { QuestionVisual } from '@/components/QuestionVisual'
 import { ExamProcessVisual } from '@/components/finalExam/ExamProcessVisual'
 import { PromptTable } from '@/components/finalExam/PromptTable'
 import { ProgressBar, SearchInput } from '@/components/ui'
-import { conceptById, finalExamConcepts, finalExamRounds, finalExamSets, finalExamTablePractice, finalExamTopics, type FinalExamQuestion, type FinalExamRound } from '@/data/finalExam'
+import { conceptById, finalExamConcepts, finalExamNewScope, finalExamRounds, finalExamSets, finalExamTablePractice, finalExamTopics, type FinalExamQuestion, type FinalExamRound } from '@/data/finalExam'
 import { finalExamExamples } from '@/data/finalExam/examples'
 import type { ExamConcept } from '@/data/finalExam/types'
 import { emptyFinalExamAttempt, persistFinalExamProgress, readFinalExamProgress, scoreFinalExamRound, type FinalExamAttempt } from '@/lib/finalExamProgress'
 import type { NavigationTarget } from '@/types'
 
 const choiceNumbers = ['①', '②', '③', '④']
+const focusedPractice = [
+  { set: finalExamNewScope, description: '이전 범위 4문항 · 타이타닉부터 MapReduce까지 16문항' },
+  { set: finalExamTablePractice, description: `HDFS 사본 읽기와 MapReduce 키 분배·집계 · ${finalExamTablePractice.questions.length}문항` },
+]
 
 function WorkedExample({ conceptId }: { conceptId: string }) {
   const example = finalExamExamples[conceptId]
@@ -307,9 +311,6 @@ export function FinalExamPage({ params, navigate }: {
   const conceptPanel = params.section === 'concepts'
   const activeConcept = conceptById.has(params.concept) ? params.concept : undefined
   const attempt = round ? progress[round.id] ?? emptyFinalExamAttempt() : undefined
-  const practice = progress[finalExamTablePractice.id]
-  const practiceStats = practice ? scoreFinalExamRound(finalExamTablePractice, practice) : undefined
-  const practiceAction = practice?.submitted ? '결과 보기' : practice ? '이어 풀기' : '시작하기'
   const go = (next?: Record<string, string>) => navigate({ view: 'final-exam', params: next })
   const saveAttempt = (roundId: string, value: FinalExamAttempt) => {
     const updated = { ...progress, ...readFinalExamProgress(), [roundId]: value }
@@ -349,20 +350,27 @@ export function FinalExamPage({ params, navigate }: {
             </div>
             <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">수업 범위로 새로 만든 예상 문제예요. 막히면 ‘풀이과정 보기’로 정답과 관련 개념을 확인하고, 나중에 같은 회차를 다시 풀 수 있어요.</p>
           </div>
-          <article className="surface mb-4 flex flex-wrap items-center justify-between gap-3 border-blue-200 bg-blue-50/60 p-4 dark:border-blue-400/25 dark:bg-blue-950/25 sm:p-5">
-            <div>
-              <h3 className="text-base font-extrabold">{finalExamTablePractice.title}</h3>
-              <p className="mt-1 text-sm leading-6 text-slate-700 dark:text-slate-200">HDFS 사본 읽기와 MapReduce 키 분배·집계 · {finalExamTablePractice.questions.length}문항</p>
-              {practiceStats && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                {practice?.submitted
-                  ? `${practiceStats.score}점 · 풀이 미열람 정답 ${practiceStats.unaidedCorrect}개`
-                  : `${practiceStats.answered}/${finalExamTablePractice.questions.length} 응답`}
-              </p>}
-            </div>
-            <button type="button" className="button-primary" aria-label={`${finalExamTablePractice.title} ${practiceAction}`} onClick={() => go({ round: finalExamTablePractice.id })}>
-              {practiceAction}
-            </button>
-          </article>
+          {focusedPractice.map(({ set, description }) => {
+            const state = progress[set.id]
+            const stats = state ? scoreFinalExamRound(set, state) : undefined
+            const action = state?.submitted ? '결과 보기' : state ? '이어 풀기' : '시작하기'
+            return (
+              <article key={set.id} className="surface mb-4 flex flex-wrap items-center justify-between gap-3 border-blue-200 bg-blue-50/60 p-4 dark:border-blue-400/25 dark:bg-blue-950/25 sm:p-5">
+                <div>
+                  <h3 className="text-base font-extrabold">{set.title}</h3>
+                  <p className="mt-1 text-sm leading-6 text-slate-700 dark:text-slate-200">{description}</p>
+                  {stats && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                    {state?.submitted
+                      ? `${stats.score}점 · 풀이 미열람 정답 ${stats.unaidedCorrect}개`
+                      : `${stats.answered}/${set.questions.length} 응답`}
+                  </p>}
+                </div>
+                <button type="button" className="button-primary" aria-label={`${set.title} ${action}`} onClick={() => go({ round: set.id })}>
+                  {action}
+                </button>
+              </article>
+            )
+          })}
           <div className="grid gap-3 md:grid-cols-2">
             {finalExamRounds.map((item) => {
               const state = progress[item.id]
