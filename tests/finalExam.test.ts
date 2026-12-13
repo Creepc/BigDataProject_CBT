@@ -1,8 +1,39 @@
 import { describe, expect, it } from 'vitest'
-import { conceptById, finalExamConcepts, finalExamRounds, finalExamTopics } from '@/data/finalExam'
+import { conceptById, finalExamBanks, finalExamConcepts, finalExamRounds, finalExamTopics } from '@/data/finalExam'
+import { finalExamExamples } from '@/data/finalExam/examples'
 import { emptyFinalExamAttempt, scoreFinalExamRound } from '@/lib/finalExamProgress'
 
 describe('final exam practice', () => {
+  it('keeps a specific explanation attached to each distractor after reordering', () => {
+    for (const { topic, wrongReasons } of finalExamBanks) {
+      const authoredQuestions = topic.rounds.flat()
+      expect(wrongReasons).toHaveLength(authoredQuestions.length)
+      for (const [index, item] of authoredQuestions.entries()) {
+        const question = finalExamRounds.flatMap((round) => round.questions).find((candidate) => candidate.prompt === item[1])
+        const reasons = wrongReasons[index]
+        expect(reasons).toHaveLength(3)
+        expect(new Set(reasons).size).toBe(3)
+        expect(reasons.every((reason) => reason.trim().length >= 12 && !/\r|\n/.test(reason))).toBe(true)
+        if (!question) throw new Error(`Missing exam question: ${item[1]}`)
+        expect(question.optionReasons[question.correctIndex]).toBeUndefined()
+        const actual = question.options.map((option, position) => [option, question.optionReasons[position]])
+        expect(Object.fromEntries(actual)).toEqual(Object.fromEntries(item[2].map((option, position) => [option, reasons[position - 1]])))
+      }
+    }
+  })
+
+  it('connects every Hadoop and MapReduce concept to a short worked example', () => {
+    for (const { topic } of finalExamBanks.filter(({ topic }) => ['hadoop', 'mapreduce'].includes(topic.id))) {
+      for (const concept of topic.concepts) {
+        const example = finalExamExamples[concept.id]
+        expect(example?.input.trim().length).toBeGreaterThan(10)
+        expect(example?.steps.length).toBeGreaterThanOrEqual(2)
+        expect(example?.steps.every(({ label, detail }) => label.trim() && detail.trim())).toBe(true)
+      }
+    }
+    expect(Object.keys(finalExamExamples).every((id) => conceptById.has(id))).toBe(true)
+  })
+
   it('interleaves four topics into ten full papers with balanced option positions', () => {
     expect(finalExamRounds).toHaveLength(10)
     expect(finalExamTopics).toHaveLength(4)

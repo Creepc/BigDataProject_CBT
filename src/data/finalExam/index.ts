@@ -1,9 +1,19 @@
 import { foundationsTopic } from './foundations'
+import { foundationsWrong } from './foundationsWrong'
 import { edaTopic } from './eda'
+import { edaWrong } from './edaWrong'
 import { hadoopTopic } from './hadoop'
+import { hadoopWrong } from './hadoopWrong'
 import { mapreduceTopic } from './mapreduce'
+import { mapreduceWrong } from './mapreduceWrong'
 
-export const finalExamTopics = [foundationsTopic, edaTopic, hadoopTopic, mapreduceTopic]
+export const finalExamBanks = [
+  { topic: foundationsTopic, wrongReasons: foundationsWrong },
+  { topic: edaTopic, wrongReasons: edaWrong },
+  { topic: hadoopTopic, wrongReasons: hadoopWrong },
+  { topic: mapreduceTopic, wrongReasons: mapreduceWrong },
+]
+export const finalExamTopics = finalExamBanks.map(({ topic }) => topic)
 export const finalExamConcepts = finalExamTopics.flatMap((topic) => topic.concepts)
 export const conceptById = new Map(finalExamConcepts.map((concept) => [concept.id, concept]))
 
@@ -26,15 +36,20 @@ export const finalExamRounds = foundationsTopic.rounds.map((_, roundIndex) => {
   const questions = Array.from({ length: 10 }, (_, slot) => {
     // Rotate the topic order between lists and internal rows to vary the mix.
     const firstTopic = (slot * 3 + roundIndex) % finalExamTopics.length
-    return finalExamTopics.map((_, offset) => {
-      const topic = finalExamTopics[(firstTopic + offset) % finalExamTopics.length]
+    return finalExamBanks.map((_, offset) => {
+      const { topic, wrongReasons } = finalExamBanks[(firstTopic + offset) % finalExamBanks.length]
       const [conceptId, prompt, choices, steps, visual] = topic.rounds[roundIndex][slot]
       const position = positions[slot * finalExamTopics.length + offset]
-      const questionsDistractors = choices.slice(1)
+      const reasons = wrongReasons[roundIndex * topic.rounds[roundIndex].length + slot]
+      const questionsDistractors = choices.slice(1).map((option, index) => ({ option, reason: reasons[index] }))
       const rotation = (roundIndex + offset + slot) % questionsDistractors.length
-      const options = [...questionsDistractors.slice(rotation), ...questionsDistractors.slice(0, rotation)]
-      options.splice(position, 0, choices[0])
-      return { id: `term-${id}-${topic.id}-${slot + 1}`, conceptId, prompt, options, correctIndex: position, steps, visual }
+      const orderedChoices: { option: string; reason?: string }[] = [
+        ...questionsDistractors.slice(rotation), ...questionsDistractors.slice(0, rotation),
+      ]
+      orderedChoices.splice(position, 0, { option: choices[0] })
+      const options = orderedChoices.map(({ option }) => option)
+      const optionReasons = orderedChoices.map(({ reason }) => reason)
+      return { id: `term-${id}-${topic.id}-${slot + 1}`, conceptId, prompt, options, correctIndex: position, steps, visual, optionReasons }
     })
   }).flat()
   return { id, number: roundIndex + 1, questions }

@@ -3,11 +3,32 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { QuestionVisual } from '@/components/QuestionVisual'
 import { ProgressBar, SearchInput } from '@/components/ui'
 import { conceptById, finalExamConcepts, finalExamRounds, finalExamTopics, type FinalExamQuestion, type FinalExamRound } from '@/data/finalExam'
+import { finalExamExamples } from '@/data/finalExam/examples'
 import type { ExamConcept } from '@/data/finalExam/types'
 import { emptyFinalExamAttempt, persistFinalExamProgress, readFinalExamProgress, scoreFinalExamRound, type FinalExamAttempt } from '@/lib/finalExamProgress'
 import type { NavigationTarget } from '@/types'
 
 const choiceNumbers = ['①', '②', '③', '④']
+
+function WorkedExample({ conceptId }: { conceptId: string }) {
+  const example = finalExamExamples[conceptId]
+  if (!example) return null
+
+  return (
+    <div className="mt-5 rounded-xl border border-blue-200 bg-white/65 p-4 dark:border-blue-400/25 dark:bg-slate-950/40">
+      <h4 className="text-base font-extrabold">단계별 예시 · {example.title}</h4>
+      <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">{example.input}</p>
+      <ol className="mt-4 list-decimal space-y-3 pl-6 marker:font-bold marker:text-cobalt dark:marker:text-blue-300">
+        {example.steps.map(({ label, detail }) => (
+          <li key={label} className="pl-1">
+            <strong className="block text-sm">{label}</strong>
+            <p className="mt-1 break-words text-sm leading-6 text-slate-700 dark:text-slate-200">{detail}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
 
 function ConceptBody({ concept }: { concept: ExamConcept }) {
   return (
@@ -65,6 +86,7 @@ function ConceptList({ activeConcept, openQuestion }: { activeConcept?: string; 
                   </summary>
                   <div className="px-4 pb-5 pt-1 sm:px-5">
                     <ConceptBody concept={concept} />
+                    <WorkedExample conceptId={concept.id} />
                     {example && question && <button type="button" className="button-secondary mt-4" onClick={() => openQuestion(example.id, question.id)}>관련 문제 풀기</button>}
                   </div>
                 </details>
@@ -90,10 +112,20 @@ function Solution({ question, concept, id, showConcept }: {
       <ol className="mt-2 list-decimal space-y-2 pl-6 leading-7 text-slate-700 dark:text-slate-200">
         {question.steps.map((step, index) => <li key={index}>{step}</li>)}
       </ol>
+      <h4 className="mt-5 font-bold">오답 해설</h4>
+      <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
+        {question.optionReasons.map((reason, index) => reason && (
+          <li key={index} className="flex gap-2 rounded-lg bg-white/70 px-3 py-2 dark:bg-slate-950/35">
+            <span className="shrink-0 font-extrabold text-slate-800 dark:text-slate-100">{choiceNumbers[index]}</span>
+            <span className="min-w-0 break-words">{reason}</span>
+          </li>
+        ))}
+      </ul>
       {concept && (
         <div className="mt-5 border-t border-blue-200 pt-4 dark:border-blue-400/25">
           <h4 className="mb-2 text-base font-extrabold">관련 개념 · {concept.title}</h4>
           <ConceptBody concept={concept} />
+          <WorkedExample conceptId={concept.id} />
           <button type="button" className="button-secondary mt-4" onClick={() => showConcept(concept.id)}>개념 정리에서 보기</button>
         </div>
       )}
