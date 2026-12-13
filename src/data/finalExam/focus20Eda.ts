@@ -119,11 +119,13 @@ export const focus20Eda: readonly FinalExamQuestion[] = [
     correctIndex: 3,
     steps: [
       '한 행은 승객 한 명이므로 Ticket이 T7인 101, 105, 109 세 행을 센다.',
-      '105번의 FamilySize는 동행 형제자매·배우자 1명 + 동행 부모·자녀 2명 + 본인 1명 = 4명이다.',
+      'SibSp는 함께 탑승한 형제자매·배우자 수이고, Parch는 함께 탑승한 부모·자녀 수다. 105번은 표에서 SibSp가 1, Parch가 2다.',
+      '두 열을 더하면 함께 탑승한 가족 3명이 나온다. 두 열에는 105번 승객 본인이 빠져 있으므로 본인 1명을 더한다.',
+      'FamilySize = SibSp + Parch + 1 = 1 + 2 + 1 = 4명이다.',
     ],
     optionReasons: [
       'T7은 한 예약이지만 같은 예약 식별자를 가진 승객 행은 3개다.',
-      '동행 친족 3명에 승객 본인 1명까지 더해야 FamilySize가 된다.',
+      '3명은 SibSp + Parch로 센 동승 가족 수다. FamilySize에는 105번 승객 본인도 포함하므로 4명이다.',
       '113번은 T9 예약이다. T7에 해당하는 행은 3개다.',
       undefined,
     ],
